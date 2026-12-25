@@ -22,3 +22,16 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - tvOS 27
 - watchOS 27
 - visionOS 27
+
+## Interface
+
+### ECMA_376_2
+
+- `ECMA.376.2` (enum)
+- `ECMA.376.2.Package` (struct)
+- `ECMA.376.2.Package.Error` (enum)
+- `ECMA.376.2.Part` (enum)
+- `ECMA.376.2.Part.Name` (struct)
+- `ECMA.376.2.Relationship` (struct)
+- `ECMA.376.2.Relationship.Kind` (struct)
+- `ECMA.376.2.Relationship.Mode` (enum)

@@ -2,10 +2,10 @@ import ECMA_376_2
 import Testing
 
 @Suite
-struct `exports Tests` {
+struct `ECMA.376.2.Part.Name Tests` {
 
     @Test
-    func `a type of part 2 is read at its path through this module`() {
+    func `a part name is given its leading slash`() {
         let name = ECMA.`376`.`2`.Part.Name("word/document.xml")
 
         #expect(name.value == "/word/document.xml")
