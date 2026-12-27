@@ -2,8 +2,10 @@ import IETF_RFC_3986
 
 extension ECMA.`376`.`2`.Part.Name {
     public var relationships: ECMA.`376`.`2`.Part.Name {
-        guard let slash = value.lastIndex(of: "/") else { preconditionFailure() }
-        return ECMA.`376`.`2`.Part.Name(value[...slash] + "_rels/" + value[value.index(after: slash)...] + ".rels")
+        let last = value.utf8.reversed().prefix { $0 != UInt8(ascii: "/") }.count
+        return ECMA.`376`.`2`.Part.Name(
+            Substring(value.utf8.dropLast(last)) + "_rels/" + Substring(value.utf8.suffix(last)) + ".rels"
+        )
     }
 
     public func resolve(_ target: String) throws(ECMA.`376`.`2`.Package.Error) -> ECMA.`376`.`2`.Part.Name {

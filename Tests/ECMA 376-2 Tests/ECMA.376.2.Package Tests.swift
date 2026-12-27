@@ -123,3 +123,89 @@ extension `ECMA.376.2.Package Tests`.Test.`Edge Case` {
         #expect(Set([ECMA.`376`.`2`.Part.Name("/\u{C9}.xml"), ECMA.`376`.`2`.Part.Name("/\u{E9}.xml")]).count == 2)
     }
 }
+
+extension `ECMA.376.2.Package Tests`.Test.Unit {
+    @Test func `a package contains the parts of its archive and no other`() throws {
+        let package = try `ECMA.376.2.Package Tests`.Test.package([("word/document.xml", "<w:document/>")])
+        #expect(package.contains(ECMA.`376`.`2`.Part.Name("/word/document.xml")))
+        #expect(!package.contains(ECMA.`376`.`2`.Part.Name("/word/styles.xml")))
+    }
+
+    @Test func `a part is read as markup`() throws {
+        let package = try `ECMA.376.2.Package Tests`.Test.package([("word/document.xml", "<document id=\"a\"/>")])
+        let root = try package.markup(ECMA.`376`.`2`.Part.Name("/word/document.xml"))
+        #expect(root.name.local == "document")
+        #expect(root.attribute("id") == "a")
+    }
+
+    @Test(arguments: [
+        (ECMA.`376`.`2`.Relationship.Kind.officeDocument, "officeDocument"),
+        (.header, "header"),
+        (.footer, "footer"),
+        (.worksheet, "worksheet"),
+        (.sharedStrings, "sharedStrings"),
+    ])
+    func `a kind is named by the end of its relationship type`(kind: ECMA.`376`.`2`.Relationship.Kind, name: String) {
+        for base in ["http://schemas.openxmlformats.org/officeDocument/2006/relationships/", "http://purl.oclc.org/ooxml/officeDocument/relationships/"] {
+            let relationship = ECMA.`376`.`2`.Relationship(id: "rId1", type: base + name, target: "a.xml")
+            #expect(relationship.kind == kind)
+            #expect(relationship.mode == .internal)
+        }
+    }
+
+    @Test func `a part name is described by its value`() {
+        #expect(String(describing: ECMA.`376`.`2`.Part.Name("word/document.xml")) == "/word/document.xml")
+    }
+}
+
+extension `ECMA.376.2.Package Tests`.Test.`Edge Case` {
+    @Test(arguments: [
+        "<Relationship Type=\"t\" Target=\"a.xml\"/>",
+        "<Relationship Id=\"rId1\" Target=\"a.xml\"/>",
+        "<Relationship Id=\"rId1\" Type=\"t\"/>",
+    ])
+    func `a relationship without its id, type or target is refused`(element: String) throws {
+        let package = try `ECMA.376.2.Package Tests`.Test.package([("_rels/.rels", "<Relationships>\(element)</Relationships>")])
+        #expect(throws: ECMA.`376`.`2`.Package.Error.unexpected("Relationship")) {
+            try package.relationships(of: .root)
+        }
+    }
+
+    @Test func `an element that is no relationship is passed over`() throws {
+        let package = try `ECMA.376.2.Package Tests`.Test.package([
+            ("_rels/.rels", "<Relationships><Other/><Relationship Id=\"rId1\" Type=\"t\" Target=\"a.xml\"/></Relationships>")
+        ])
+        #expect(try package.relationships(of: .root) == [ECMA.`376`.`2`.Relationship(id: "rId1", type: "t", target: "a.xml")])
+    }
+
+    @Test func `an external relationship has no part as its target`() throws {
+        let type = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument"
+        let package = try `ECMA.376.2.Package Tests`.Test.package([
+            ("_rels/.rels", "<Relationships><Relationship Id=\"rId1\" Type=\"\(type)\" Target=\"https://example.com/\" TargetMode=\"External\"/></Relationships>")
+        ])
+        #expect(throws: ECMA.`376`.`2`.Package.Error.relationship(.officeDocument)) {
+            try package.target(of: .officeDocument, from: .root)
+        }
+    }
+}
+
+extension `ECMA.376.2.Package Tests`.Test.`Edge Case` {
+    @Test func `a part whose bytes are damaged is refused as an error of the archive`() throws {
+        let path = "word/document.xml"
+        var archive = ISO.`21320`.`1`.Archive()
+        try archive.add(path: "word/document.xml", content: "<w:document/>")
+        var bytes = archive.finalize().map(Byte.init(bitPattern:))
+        // The local header is 30 bytes and the path; the part's data follows it.
+        let first = 30 + path.utf8.count
+        bytes[first] = Byte(bytes[first].underlying ^ 0xFF)
+        let package = try ECMA.`376`.`2`.Package(bytes)
+
+        let error = #expect(throws: ECMA.`376`.`2`.Package.Error.self) {
+            try package.part(ECMA.`376`.`2`.Part.Name(path))
+        }
+        guard case .archive = error else {
+            Issue.record("the damaged part is reported as \(String(describing: error))")
+            return
+        }
+    }
+}

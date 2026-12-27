@@ -3,7 +3,7 @@ extension ECMA.`376`.`2`.Part {
         public let value: String
 
         public init(_ value: some StringProtocol) {
-            self.value = value.hasPrefix("/") ? String(value) : "/" + value
+            self.value = value.utf8.first == UInt8(ascii: "/") ? String(value) : "/" + value
         }
     }
 }
