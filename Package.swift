@@ -38,6 +38,7 @@ let package = Package(
                 .target(name: "ECMA 376-2"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "ISO 21320-1", package: "iso-21320-1"),
+                .product(name: "W3C XML", package: "w3c-xml"),
             ]
         ),
     ],

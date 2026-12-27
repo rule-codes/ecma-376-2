@@ -2,6 +2,7 @@ import Byte
 import ECMA_376_2
 import ISO_21320_1
 import Testing
+import W3C_XML
 
 enum `ECMA.376.2.Package Tests` {}
 
@@ -195,7 +196,6 @@ extension `ECMA.376.2.Package Tests`.Test.`Edge Case` {
         var archive = ISO.`21320`.`1`.Archive()
         try archive.add(path: "word/document.xml", content: "<w:document/>")
         var bytes = archive.finalize().map(Byte.init(bitPattern:))
-        // The local header is 30 bytes and the path; the part's data follows it.
         let first = 30 + path.utf8.count
         bytes[first] = Byte(bytes[first].underlying ^ 0xFF)
         let package = try ECMA.`376`.`2`.Package(bytes)
