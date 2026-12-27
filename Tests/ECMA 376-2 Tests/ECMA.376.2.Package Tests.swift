@@ -209,3 +209,28 @@ extension `ECMA.376.2.Package Tests`.Test.`Edge Case` {
         }
     }
 }
+
+extension `ECMA.376.2.Package Tests`.Test.`Edge Case` {
+    static func nested(_ levels: Int) throws(ECMA.`376`.`2`.Package.Error) -> ECMA.`376`.`2`.Package {
+        let content = String(repeating: "<a>", count: levels) + String(repeating: "</a>", count: levels)
+        return try `ECMA.376.2.Package Tests`.Test.package([("word/document.xml", content)])
+    }
+
+    @Test func `markup of 256 levels is read`() throws {
+        let root = try Self.nested(256).markup(ECMA.`376`.`2`.Part.Name("/word/document.xml"))
+        #expect(root.name.local == "a")
+    }
+
+    @Test(arguments: [257, 9_900])
+    func `markup nested past 256 levels is refused`(levels: Int) throws {
+        let package = try Self.nested(levels)
+        let refusal = #expect(throws: ECMA.`376`.`2`.Package.Error.self) {
+            _ = try package.markup(ECMA.`376`.`2`.Part.Name("/word/document.xml"))
+        }
+        guard case .markup(let error) = refusal else {
+            Issue.record("refused as \(String(describing: refusal))")
+            return
+        }
+        #expect(error.reason == .depthExceeded(limit: 256))
+    }
+}
