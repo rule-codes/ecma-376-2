@@ -1,6 +1,6 @@
 # ecma-376-2
 
-Use this package when you need the Open Packaging Conventions of ECMA-376 Part 2: packages, their parts and the relationships between them.
+Use this package when you need the parts and relationships of an Office Open XML package, as ECMA-376 Part 2 defines them.
 
 Class: standard.
 
@@ -10,6 +10,22 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/ecma-376-2", branch: "main")`
 - `.product(name: "ECMA 376-2", package: "ecma-376-2")`
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Lazy` here has the same name as the one of guillermomuntaner/Burritos; to use both, write:
+
+`.product(name: "Burritos", package: "Burritos", moduleAliases: ["Lazy": "BurritosLazy"])`
+
+Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
+
+`.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
