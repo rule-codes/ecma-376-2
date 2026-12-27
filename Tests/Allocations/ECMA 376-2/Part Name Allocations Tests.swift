@@ -14,5 +14,12 @@
                 } catch {}
             }
         }
+
+        @Test
+        func `the name of a part's relationships part is built from its folder and its file`() {
+            Self.record("ECMA.`376`.`2`.Part.Name.relationships", expected: 2) {
+                Benchmark.consume(Self.document.relationships)
+            }
+        }
     }
 #endif
